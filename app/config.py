@@ -1,6 +1,6 @@
 """Application configuration loaded exclusively from environment variables."""
 
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,9 +20,25 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def database_must_use_async_postgres_driver(cls, value: str) -> str:
-        if not value.startswith("postgresql+asyncpg://"):
-            raise ValueError("DATABASE_URL must use postgresql+asyncpg.")
-        return value
+        parsed = urlsplit(value)
+        if parsed.scheme not in {"postgresql", "postgresql+asyncpg"}:
+            raise ValueError("DATABASE_URL must be a PostgreSQL connection URL.")
+
+        query = dict(parse_qsl(parsed.query, keep_blank_values=True))
+        ssl_mode = query.pop("sslmode", None)
+        query.pop("channel_binding", None)
+        if ssl_mode is not None:
+            query["ssl"] = ssl_mode
+
+        return urlunsplit(
+            (
+                "postgresql+asyncpg",
+                parsed.netloc,
+                parsed.path,
+                urlencode(query),
+                "",
+            )
+        )
 
     @field_validator("public_base_url")
     @classmethod

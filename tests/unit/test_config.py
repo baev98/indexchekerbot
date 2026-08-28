@@ -17,6 +17,25 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(settings.public_base_url, "https://index-checker.example.com")
         self.assertEqual(settings.webhook_path, "/telegram/webhook")
 
+    def test_converts_a_standard_neon_url_to_an_asyncpg_url(self):
+        settings = Settings(
+            database_url=(
+                "postgresql://user:password@ep-example-pooler.eu-central-1.aws.neon.tech/"
+                "neondb?sslmode=require&channel_binding=require"
+            ),
+            telegram_bot_token="123456:token-for-tests-only",
+            telegram_webhook_secret="a" * 32,
+            public_base_url="https://index-checker.example.com",
+        )
+
+        self.assertEqual(
+            settings.database_url,
+            (
+                "postgresql+asyncpg://user:password@ep-example-pooler.eu-central-1.aws.neon.tech/"
+                "neondb?ssl=require"
+            ),
+        )
+
     def test_rejects_a_non_postgres_database_url(self):
         with self.assertRaises(ValidationError):
             Settings(
