@@ -24,7 +24,7 @@ Keep `.env` private. Configure all production values as Render and GitHub Secret
 - `DATABASE_URL`: standard Neon PostgreSQL connection string (starts with `postgresql://`).
 - `TELEGRAM_BOT_TOKEN`: BotFather token.
 - `TELEGRAM_WEBHOOK_SECRET`: a random secret, minimum 32 characters.
-- `PUBLIC_BASE_URL`: Render HTTPS URL, without a trailing slash.
+- `PUBLIC_BASE_URL`: Render HTTPS URL, without a trailing slash. Add it after the first deploy.
 
 ## Quality gates
 

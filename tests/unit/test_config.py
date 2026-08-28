@@ -63,6 +63,15 @@ class SettingsTests(unittest.TestCase):
                 public_base_url="http://index-checker.example.com",
             )
 
+    def test_does_not_require_a_public_url_until_webhook_registration(self):
+        settings = Settings(
+            database_url="postgresql+asyncpg://user:password@db.example.com/indexability",
+            telegram_bot_token="123456:token-for-tests-only",
+            telegram_webhook_secret="a" * 32,
+        )
+
+        self.assertIsNone(settings.public_base_url)
+
 
 if __name__ == "__main__":
     unittest.main()

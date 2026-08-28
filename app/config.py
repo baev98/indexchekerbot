@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     database_url: str
     telegram_bot_token: SecretStr = Field(min_length=10)
     telegram_webhook_secret: SecretStr = Field(min_length=32)
-    public_base_url: str
+    public_base_url: str | None = None
     webhook_path: str = "/telegram/webhook"
 
     @field_validator("database_url")
@@ -42,7 +42,9 @@ class Settings(BaseSettings):
 
     @field_validator("public_base_url")
     @classmethod
-    def public_base_url_must_be_https(cls, value: str) -> str:
+    def public_base_url_must_be_https(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
         parsed = urlsplit(value)
         if parsed.scheme != "https" or not parsed.netloc:
             raise ValueError("PUBLIC_BASE_URL must be an HTTPS URL.")
